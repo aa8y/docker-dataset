@@ -132,11 +132,11 @@ ARG DATASET
 ENV DATASET=${DATASET}
 
 # Upgrade only the packages with CVE fixes, not the whole package set. zlib
-# 1.4-r0 fixes the critical CVE-2026-4738, and OpenSSL 3.5.9-r1 (libssl3,
-# libcrypto3) fixes four high CVEs. The base image runs as the non-root `sqlite`
+# 1.4-r0 fixes the critical CVE-2026-4738, and OpenSSL 3.5.10-r0 (libssl3,
+# libcrypto3) fixes the high CVEs in 3.5.9-r0 and r1. The base image runs as the non-root `sqlite`
 # user, so switch to root for this one step and then restore that user.
 USER root
-RUN apk add --no-cache --upgrade zlib libssl3 libcrypto3
+RUN apk add --no-cache --upgrade zlib 'libssl3>=3.5.10-r0' 'libcrypto3>=3.5.10-r0'
 USER sqlite
 
 COPY --from=builder /data /data

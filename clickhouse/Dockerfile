@@ -184,9 +184,11 @@ ENV CLICKHOUSE_DB=${DATASET}
 ENV CLICKHOUSE_SKIP_USER_SETUP=1
 
 # Upgrade only the packages with CVE fixes, not the whole Alpine package set.
-# zlib 1.4-r0 fixes the critical CVE-2026-4738. OpenSSL 3.5.9-r1 (libssl3,
-# libcrypto3) fixes four high CVEs in 3.5.9-r0. Runs as root.
-RUN apk add --no-cache --upgrade zlib libssl3 libcrypto3
+# zlib 1.4-r0 fixes the critical CVE-2026-4738. OpenSSL 3.5.10-r0 (libssl3,
+# libcrypto3) fixes the high CVEs in 3.5.9-r0 and r1. The version floor makes
+# the build fail if the fix is missing, and it changes this layer, so a cached
+# layer with an older OpenSSL is not reused. Runs as root.
+RUN apk add --no-cache --upgrade zlib 'libssl3>=3.5.10-r0' 'libcrypto3>=3.5.10-r0'
 
 # The init script plus, for datasets whose load statements read a file, the
 # data files under /docker-entrypoint-initdb.d/${DATASET}/. Both are needed at
